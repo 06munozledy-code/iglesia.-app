@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Diezmos</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #f5f5dc, #e6d3b3);
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  max-width: 1000px;
+  margin: auto;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+h2 { text-align:center; color:#5c4033; }
+
+input {
+  padding:12px;
+  margin:6px;
+  border-radius:10px;
+  border:1px solid #ddd;
+}
+
+button {
+  background:#6b4f3a;
+  color:white;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  margin:6px;
+}
+
+table {
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+}
+
+th {
+  background:#6b4f3a;
+  color:white;
+  padding:12px;
+}
+
+td {
+  padding:12px;
+  border-bottom:1px solid #eee;
+}
+
+tr:nth-child(even){
+  background:#f9f6f2;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Diezmos</h2>
+
+<input id="nombre" placeholder="Nombre">
+<input id="monto" type="number" placeholder="Monto">
+<button onclick="add()">Agregar</button>
+
+<br>
+
+<input type="month" id="buscarMes">
+<button onclick="filtrar()">Buscar</button>
+<button onclick="pdf()">PDF</button>
+
+<table>
+<thead>
+<tr><th>Nombre</th><th>Monto</th><th>Fecha</th><th>Acción</th></tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<h3 id="total"></h3>
+
+<button onclick="menu()">Menú</button>
+
+</div>
+
+<script>
+let rol=localStorage.getItem("rol");
+let lista=JSON.parse(localStorage.getItem("diezmos"))||[];
+
+function f(n){return n.toLocaleString("es-DO");}
+
+function add(){
+if(rol!=="admin") return alert("Solo admin");
+
+let fecha=new Date().toISOString().split("T")[0];
+
+lista.push({nombre:nombre.value,monto:+monto.value,fecha});
+localStorage.setItem("diezmos",JSON.stringify(lista));
+show(lista);
+}
+
+function show(data){
+tabla.innerHTML="";
+let t=0;
+
+data.forEach((x,i)=>{
+t+=x.monto;
+tabla.innerHTML+=`
+<tr>
+<td>${x.nombre}</td>
+<td>${f(x.monto)}</td>
+<td>${x.fecha}</td>
+<td>${rol==="admin"?`<button onclick="del(${i})">Eliminar</button>`:"-"}</td>
+</tr>`;
+});
+
+total.innerText="Total: "+f(t);
+}
+
+function del(i){
+lista.splice(i,1);
+localStorage.setItem("diezmos",JSON.stringify(lista));
+show(lista);
+}
+
+function filtrar(){
+let mes=buscarMes.value;
+show(lista.filter(x=>x.fecha.startsWith(mes)));
+}
+
+function pdf(){
+const {jsPDF}=window.jspdf;
+let doc=new jsPDF();
+let y=20,t=0;
+
+doc.text("Diezmos",10,10);
+
+lista.forEach(x=>{
+doc.text(`${x.nombre} | ${f(x.monto)} | ${x.fecha}`,10,y);
+t+=x.monto;y+=8;
+});
+
+doc.text("Total: "+f(t),10,y+10);
+doc.save("diezmos.pdf");
+}
+
+function menu(){location="menu.html";}
+show(lista);
+</script>
+
+</body>
+</html>

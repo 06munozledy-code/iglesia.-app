@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tesorería</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: 'Segoe UI';
+  background: linear-gradient(135deg, #f5f5dc, #e6d3b3);
+  padding:20px;
+}
+
+.card {
+  background:white;
+  padding:30px;
+  border-radius:18px;
+  max-width:1000px;
+  margin:auto;
+}
+
+button {background:#6b4f3a;color:white;padding:12px;border-radius:10px;border:none;margin:5px;}
+input,select {padding:12px;margin:5px;border-radius:10px;}
+
+table {width:100%;margin-top:20px;}
+th {background:#6b4f3a;color:white;}
+td,th {padding:12px;text-align:center;}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Tesorería</h2>
+
+<select id="tipo">
+<option value="ingreso">Ingreso</option>
+<option value="gasto">Gasto</option>
+</select>
+
+<input id="concepto">
+<input id="monto" type="number">
+<input id="fecha" type="date">
+
+<button onclick="add()">Agregar</button>
+
+<input type="month" id="buscarMes">
+<button onclick="filtrar()">Buscar</button>
+<button onclick="pdf()">PDF</button>
+
+<table>
+<thead>
+<tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th>Acción</th></tr>
+</thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<h3 id="balance"></h3>
+
+<button onclick="menu()">Menú</button>
+
+</div>
+
+<script>
+let lista=JSON.parse(localStorage.getItem("tesoreria"))||[];
+
+function f(n){return n.toLocaleString("es-DO");}
+
+function add(){
+lista.push({tipo:tipo.value,concepto:concepto.value,monto:+monto.value,fecha:fecha.value});
+localStorage.setItem("tesoreria",JSON.stringify(lista));
+show(lista);
+}
+
+function show(data){
+tabla.innerHTML="";
+let b=0;
+
+data.forEach((x,i)=>{
+if(x.tipo==="ingreso") b+=x.monto;
+else b-=x.monto;
+
+tabla.innerHTML+=`
+<tr>
+<td>${x.fecha}</td>
+<td>${x.tipo}</td>
+<td>${x.concepto}</td>
+<td>${f(x.monto)}</td>
+<td><button onclick="del(${i})">Eliminar</button></td>
+</tr>`;
+});
+
+balance.innerText="Balance: "+f(b);
+}
+
+function del(i){
+lista.splice(i,1);
+localStorage.setItem("tesoreria",JSON.stringify(lista));
+show(lista);
+}
+
+function filtrar(){
+let mes=buscarMes.value;
+show(lista.filter(x=>x.fecha.startsWith(mes)));
+}
+
+function pdf(){
+const {jsPDF}=window.jspdf;
+let doc=new jsPDF();
+let y=20,b=0;
+
+doc.text("Tesorería",10,10);
+
+lista.forEach(x=>{
+if(x.tipo==="ingreso") b+=x.monto;
+else b-=x.monto;
+
+doc.text(`${x.fecha} | ${x.tipo} | ${x.concepto} | ${f(x.monto)}`,10,y);
+y+=8;
+});
+
+doc.text("Balance: "+f(b),10,y+10);
+doc.save("tesoreria.pdf");
+}
+
+function menu(){location="menu.html";}
+show(lista);
+</script>
+
+</body>
+</html>

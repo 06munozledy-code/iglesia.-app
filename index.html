@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+
+<style>
+:root {
+  --bg: #f5f5dc;
+  --card: #ffffff;
+  --text: #333;
+  --input: #f1eee9;
+  --btn: #6b4f3a;
+}
+
+.dark {
+  --bg: #2b2b2b;
+  --card: #3a3a3a;
+  --text: #f5f5f5;
+  --input: #4a4a4a;
+  --btn: #8b6a4e;
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Segoe UI';
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card {
+  background: var(--card);
+  padding:30px;
+  border-radius:15px;
+  width:350px;
+  text-align:center;
+}
+
+input {
+  width:100%;
+  padding:12px;
+  margin-top:12px;
+  border:none;
+  border-radius:10px;
+  background:var(--input);
+}
+
+button {
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  background:var(--btn);
+  color:white;
+}
+
+.toggle {
+  margin-bottom:10px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="toggle" onclick="modo()">🌙 / ☀️</div>
+
+<h2>Iglesia Asamblea de Dios Puerta de Salvación La Sabana</h2>
+
+<p><strong>Pastor:</strong> Félix Quezada</p>
+<p><strong>Secretaria:</strong> Ledy Muñoz</p>
+<p><strong>Tesorero:</strong> Ilani Heredia</p>
+
+<input id="user" placeholder="Usuario">
+<input id="pass" type="password" placeholder="Contraseña">
+
+<button onclick="login()">Entrar</button>
+
+</div>
+
+<script>
+const usuarios=[
+{usuario:"Ledy",clave:"2006",rol:"admin"},
+{usuario:"feliz",clave:"1212",rol:"pastor"},
+{usuario:"ilani",clave:"3030",rol:"tesorero"}
+];
+
+function login(){
+let u=user.value;
+let p=pass.value;
+
+let ok=usuarios.find(x=>x.usuario===u && x.clave===p);
+
+if(ok){
+localStorage.setItem("rol",ok.rol);
+location="menu.html";
+}else alert("Datos incorrectos");
+}
+
+function modo(){
+document.body.classList.toggle("dark");
+localStorage.setItem("modo",document.body.classList.contains("dark")?"dark":"light");
+}
+
+if(localStorage.getItem("modo")==="dark"){
+document.body.classList.add("dark");
+}
+</script>
+
+</body>
+</html>

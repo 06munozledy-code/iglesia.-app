@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Menú</title>
+
+<style>
+body{
+font-family:Arial;
+background:#f5f5dc;
+text-align:center;
+padding:50px;
+}
+
+button{
+padding:15px;
+margin:10px;
+width:200px;
+background:#6b4f3a;
+color:white;
+border:none;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Menú Principal</h2>
+
+<div id="menu"></div>
+
+<script>
+let rol=localStorage.getItem("rol");
+let div=document.getElementById("menu");
+
+if(rol==="admin"||rol==="pastor"){
+div.innerHTML+=`<button onclick="go('diezmos.html')">Diezmos</button>`;
+div.innerHTML+=`<button onclick="go('ofrendas.html')">Ofrendas</button>`;
+}
+
+if(rol==="admin"||rol==="pastor"||rol==="tesorero"){
+div.innerHTML+=`<button onclick="go('tesoreria.html')">Tesorería</button>`;
+}
+
+function go(p){location=p;}
+</script>
+
+</body>
+</html>

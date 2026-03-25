@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ofrendas</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: 'Segoe UI';
+  background: linear-gradient(135deg, #f5f5dc, #e6d3b3);
+  padding:20px;
+}
+
+.card {
+  background:white;
+  padding:30px;
+  border-radius:18px;
+  max-width:900px;
+  margin:auto;
+}
+
+button {background:#6b4f3a;color:white;padding:12px;border-radius:10px;border:none;margin:5px;}
+input {padding:12px;margin:5px;border-radius:10px;}
+
+table {width:100%;margin-top:20px;}
+th {background:#6b4f3a;color:white;}
+td,th {padding:12px;text-align:center;}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Ofrendas</h2>
+
+<input type="date" id="fecha">
+<input type="number" id="monto">
+<button onclick="add()">Agregar</button>
+
+<input type="month" id="buscarMes">
+<button onclick="filtrar()">Buscar</button>
+<button onclick="pdf()">PDF</button>
+
+<table>
+<thead><tr><th>Fecha</th><th>Monto</th><th>Acción</th></tr></thead>
+<tbody id="tabla"></tbody>
+</table>
+
+<h3 id="total"></h3>
+
+<button onclick="menu()">Menú</button>
+
+</div>
+
+<script>
+let lista=JSON.parse(localStorage.getItem("ofrendas"))||[];
+
+function f(n){return n.toLocaleString("es-DO");}
+
+function add(){
+lista.push({fecha:fecha.value,monto:+monto.value});
+localStorage.setItem("ofrendas",JSON.stringify(lista));
+show(lista);
+}
+
+function show(data){
+tabla.innerHTML="";
+let t=0;
+
+data.forEach((x,i)=>{
+t+=x.monto;
+tabla.innerHTML+=`
+<tr>
+<td>${x.fecha}</td>
+<td>${f(x.monto)}</td>
+<td><button onclick="del(${i})">Eliminar</button></td>
+</tr>`;
+});
+
+total.innerText="Total: "+f(t);
+}
+
+function del(i){
+lista.splice(i,1);
+localStorage.setItem("ofrendas",JSON.stringify(lista));
+show(lista);
+}
+
+function filtrar(){
+let mes=buscarMes.value;
+show(lista.filter(x=>x.fecha.startsWith(mes)));
+}
+
+function pdf(){
+const {jsPDF}=window.jspdf;
+let doc=new jsPDF();
+let y=20,t=0;
+
+doc.text("Ofrendas",10,10);
+
+lista.forEach(x=>{
+doc.text(`${x.fecha} | ${f(x.monto)}`,10,y);
+t+=x.monto;y+=8;
+});
+
+doc.text("Total: "+f(t),10,y+10);
+doc.save("ofrendas.pdf");
+}
+
+function menu(){location="menu.html";}
+show(lista);
+</script>
+
+</body>
+</html>
